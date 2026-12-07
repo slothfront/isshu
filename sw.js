@@ -3,7 +3,7 @@
 // - ガイドの声（audio/*.mp3）：最初に全部を控える（ネット無しの職員室でも声が出る）
 // - 字（Google Fonts）：一度読めたものを控える
 // 記録（localStorage）には触らない。
-const CACHE = 'isshu-v1';
+const CACHE = 'isshu-v2';
 const PAGE = './';
 const WAIT_MS = 3000;
 const CORE = ['./guide.json', './config.js', './manifest.webmanifest', './icon-192.png', './favicon-32.png'];

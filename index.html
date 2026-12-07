@@ -377,19 +377,19 @@ let SIT = null;
 function plan(len, mid) {   // [{t:秒, id, text}] 声の予定
   const m = methodOf(mid), T = len * 60, mode = S.guide, items = [];
   const clip = (id, text, t) => items.push({ t, id, text });
-  const est = (text) => text.length / 5.5 + 1.5;   // 読み上げのおよその秒
+  const est = (text, id) => (G.dur && id && G.dur[id]) || text.length / 4.5 + 1;   // 読み上げの秒（guide.json の dur＝実際の長さ）
   if (mode === 'none') {
     clip(null, m.intro, 4); clip(null, '', T - 1);
     return items;
   }
   let t = 4;
-  if (mode === 'full') { clip('posture', G.common.posture, t); t += est(G.common.posture) + 2; }
-  clip(m.id + '_intro', m.intro, t); t += est(m.intro) + 4;
+  if (mode === 'full') { clip('posture', G.common.posture, t); t += est(G.common.posture, 'posture') + 2; }
+  clip(m.id + '_intro', m.intro, t); t += est(m.intro, m.id + '_intro') + 4;
   const closeId = mode === 'full' ? 'close' : 'close_short', closeText = G.common[closeId];
-  const tClose = Math.max(t + 5, T - est(closeText) - 4);
+  const tClose = Math.max(t + 5, T - est(closeText, closeId) - 4);
   if (mode === 'full') {
     // 声と声のあいだは40秒以上・最後の一言は終わりの声の12秒前までに読み終える
-    const lastEnd = tClose - est(m.cues[m.cues.length - 1]) - 12, t1 = t + 6;
+    const lastEnd = tClose - est(m.cues[m.cues.length - 1], `${m.id}_c${m.cues.length}`) - 12, t1 = t + 6;
     const avail = lastEnd - t1, gap = 40;
     let n = avail < 0 ? 0 : Math.min(m.cues.length, Math.floor(avail / gap) + 1);
     const idx = [];
