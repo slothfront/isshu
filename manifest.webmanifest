@@ -1,0 +1,12 @@
+{
+  "name": "一炷",
+  "short_name": "一炷",
+  "description": "学校の空きコマで瞑想する",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "minimal-ui",
+  "background_color": "#E4E6E8",
+  "theme_color": "#E4E6E8",
+  "icons": []
+}

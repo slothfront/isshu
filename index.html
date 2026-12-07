@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E4E6E8">
+<title>一炷</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<script src="./config.js"></script>
+<style>
+:root{--bg:#E4E6E8;--ink:#1A1D21;--smoke:#5B7896;--ember:#E2A72E;--line:#C5CAD0;--stick:#8A6B47;--paper:#EDEFF1;
+  --mincho:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',serif;--goth:'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif}
+*{box-sizing:border-box}
+html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--goth);font-size:16px;line-height:1.7;min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--smoke);outline-offset:3px}
+a{color:var(--smoke)}
+.wrap{max-width:520px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(96px + env(safe-area-inset-bottom,0px))}
+.date{font-size:14px;color:var(--smoke)}
+h1{font-family:var(--mincho);font-weight:700;font-size:30px;letter-spacing:.08em;margin:4px 0 0;line-height:1.3}
+h2{font-family:var(--mincho);font-weight:700;font-size:22px;margin:0 0 6px;letter-spacing:.04em}
+h3{font-family:var(--mincho);font-weight:700;font-size:18px;margin:22px 0 4px}
+.rule{border-top:1px solid var(--line);margin:22px 0 0;padding-top:16px}
+.muted{color:var(--smoke)}
+.small{font-size:13px}
+.big{font-family:var(--mincho);font-size:64px;line-height:1;margin:10px 0 8px}
+.big small{font-size:20px;margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;background:var(--paper)}
+.chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+.sticks{display:flex;align-items:flex-end;gap:20px;height:190px;margin:26px 2px 0}
+.sticks .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;width:22px}
+.sticks .s{width:6px;border-radius:2px;background:var(--line)}
+.sticks .s.lit{background:var(--stick);position:relative}
+.sticks .s.lit.today:after{content:"";position:absolute;top:-6px;left:-1px;width:8px;height:8px;border-radius:50%;background:var(--ember);box-shadow:0 0 10px var(--ember)}
+.sticks .s.plan{background:none;border:1px dashed var(--line);width:6px}
+.sticks .lbl{font-size:12px;color:var(--smoke);margin-top:6px}
+.sticks .lbl.now{color:var(--ink);font-weight:700}
+.stat{display:flex;gap:22px;margin-top:18px;font-size:14px}
+.stat b{font-family:var(--mincho);font-size:24px;display:block;line-height:1.2}
+.cta{display:block;width:100%;margin-top:28px;background:var(--ink);color:#fff;font-size:18px;text-align:center;padding:18px;border-radius:14px}
+.ghost{display:block;width:100%;border:1px solid var(--ink);text-align:center;padding:14px;border-radius:14px;margin-top:12px}
+.note{background:var(--paper);border-left:3px solid var(--smoke);padding:10px 14px;margin-top:18px;font-size:14px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(14px + env(safe-area-inset-bottom,0px));z-index:5}
+.tabs button{font-size:13px;color:var(--smoke);padding:6px 14px}
+.tabs button[aria-current="page"]{color:var(--ink);font-weight:700}
+.list button{display:block;width:100%;text-align:left;border-bottom:1px solid var(--line);padding:14px 0}
+.list button b{font-family:var(--mincho);font-size:18px}
+ol.steps{padding-left:1.3em;margin:8px 0}
+ol.steps li{margin:4px 0}
+.src{font-size:12px;color:var(--smoke);word-break:break-all}
+.weeks{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:10px}
+.weeks div{text-align:center;font-size:12px;color:var(--smoke)}
+.weeks i{display:block;height:54px;border:1px solid var(--line);border-radius:4px;position:relative;overflow:hidden;background:var(--paper)}
+.weeks i b{position:absolute;left:0;right:0;bottom:0;background:var(--stick)}
+.weeks .cur i{border-color:var(--ink)}
+.hist div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:12px 0;gap:12px}
+select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* 瞑想中 */
+#sit{position:fixed;inset:0;background:var(--bg);z-index:20;display:none}
+#sit.on{display:block}
+#sit .head{position:absolute;top:calc(24px + env(safe-area-inset-top,0px));left:24px;right:24px;font-size:14px;color:var(--smoke)}
+#stickBox{position:absolute;left:50%;top:22vh;height:46vh;width:12px;margin-left:-6px}
+#stickBox .ash{position:absolute;left:5px;top:0;width:0;border-left:1px dashed var(--line);height:0}
+#stickBox .body{position:absolute;left:2px;bottom:0;width:8px;background:var(--stick);border-radius:2px}
+#stickBox .ember{position:absolute;left:0;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--ember);box-shadow:0 0 18px 4px rgba(226,167,46,.6);animation:glow 3.2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 8px 2px rgba(226,167,46,.45)}}
+@media (prefers-reduced-motion:reduce){#stickBox .ember{animation:none}}
+#remain{position:absolute;right:30px;top:20vh;writing-mode:vertical-rl;font-family:var(--mincho);font-size:32px;letter-spacing:.2em;line-height:1.5}
+#remain small{font-size:16px;color:var(--smoke)}
+#caption{position:absolute;left:24px;right:24px;bottom:calc(140px + env(safe-area-inset-bottom,0px));font-size:15px;line-height:1.9;min-height:3.8em}
+#stopBtn{position:absolute;left:24px;right:24px;bottom:calc(48px + env(safe-area-inset-bottom,0px));border:1px solid var(--ink);text-align:center;padding:16px;border-radius:14px;background:var(--bg)}
+/* 終わった後 */
+#after{position:fixed;inset:0;background:var(--bg);z-index:25;display:none;padding:calc(64px + env(safe-area-inset-top,0px)) 24px 24px}
+#after.on{display:block}
+.moods{display:grid;gap:10px;margin-top:22px}
+.moods button{border:1px solid var(--ink);border-radius:14px;padding:16px;font-size:17px;text-align:left}
+.moods small{display:block;font-size:13px;color:var(--smoke)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<nav class="tabs" aria-label="画面">
+  <button data-tab="today">今日</button>
+  <button data-tab="how">やり方</button>
+  <button data-tab="log">記録</button>
+  <button data-tab="set">設定</button>
+</nav>
+
+<section id="sit" aria-live="polite">
+  <div class="head" id="sitHead"></div>
+  <div id="stickBox"><div class="ash"></div><div class="body"></div><div class="ember"></div></div>
+  <div id="remain"></div>
+  <div id="caption"></div>
+  <button id="stopBtn">やめる（ここまでを記録）</button>
+</section>
+
+<section id="after">
+  <h2 id="afterTitle">おつかれさまでした</h2>
+  <div class="muted" id="afterSub"></div>
+  <div class="moods">
+    <button data-mood="calm">落ち着いた<small>少しでも静かになった</small></button>
+    <button data-mood="same">変わらない<small>特に何も</small></button>
+    <button data-mood="rough">ざわついた<small>不安・ぼんやり・落ち着かない</small></button>
+  </div>
+</section>
+
+<script>
+'use strict';
+// 一炷（いっしゅ）：学校の空きコマで瞑想する。線香一本が燃え尽きるまで座る禅の数え方から。
+// 記録＝localStorage isshu.v1／カレンダー（GAS）とつなぐと、今日の枠を読み、終えたら予定を「✅」にする。
+const KEY = 'isshu.v1';
+const LENGTHS = [3, 5, 10, 15];
+const WD = ['日', '月', '火', '水', '木', '金', '土'];
+const MOOD = { calm: '落ち着いた', same: '変わらない', rough: 'ざわついた' };
+let G = null;            // guide.json
+let S = load();
+let remote = null;       // GASから読んだ今日の枠と記録
+let pick = { len: null, method: null };
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch (e) {}
+  return { v: 1, sessions: [], outbox: [], guide: 'full', bell: 0.7, voice: 1, defLen: 5, gasKey: '' };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const hm = (d) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+const today = () => ymd(new Date());
+const methodOf = (id) => G.methods.find((m) => m.id === id) || G.methods[0];
+const KANJI = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+function kan(n) {   // 0〜59 を漢数字に
+  if (n < 10) return KANJI[n];
+  const t = Math.floor(n / 10), o = n % 10;
+  return (t === 1 ? '' : KANJI[t]) + '十' + (o ? KANJI[o] : '');
+}
+
+// ---------- カレンダー（GAS） ----------
+const GAS = () => (window.ISSHU_GAS || '').trim();
+async function pull() {
+  if (!GAS() || !S.gasKey) return null;
+  await flush();
+  const r = await fetch(`${GAS()}?k=${encodeURIComponent(S.gasKey)}&days=70`, { cache: 'no-store' });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || '読めませんでした');
+  remote = j; S.remoteCache = j; save();
+  return j;
+}
+async function flush() {   // ネットが無いときにたまった「終えた」を送る
+  if (!GAS() || !S.gasKey || !S.outbox.length) return;
+  const keep = [];
+  for (const it of S.outbox) {
+    try {
+      const r = await fetch(GAS(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ k: S.gasKey, action: 'done' }, it)) });
+      const j = await r.json(); if (!j.ok) keep.push(it);
+    } catch (e) { keep.push(it); }
+  }
+  S.outbox = keep; save();
+}
+
+// ---------- 今日の枠 ----------
+function suggestMethod(d, len) {   // 曜日で回す（3分の日は吐く息）
+  if (len && len <= 3) return 'iki';
+  return ['kazoeru', 'kazoeru', 'karada', 'iki', 'oto', 'omoi', 'kazoeru'][d.getDay()];
+}
+function todaySlot() {
+  const r = remote || S.remoteCache;
+  if (r && r.today && r.today.date === today()) return r.today;
+  return null;
+}
+function sessionsOn(date) { return S.sessions.filter((x) => x.date === date); }
+function minutesOn(date) {
+  let m = sessionsOn(date).reduce((a, x) => a + x.min, 0);
+  const r = remote || S.remoteCache;
+  if (r && r.days) { const d = r.days.find((x) => x.date === date); if (d && d.doneMin > m) m = d.doneMin; }
+  return m;
+}
+function doneDates() {
+  const set = new Set(S.sessions.filter((x) => x.min >= 1).map((x) => x.date));
+  const r = remote || S.remoteCache;
+  if (r && r.days) r.days.forEach((d) => { if (d.doneMin > 0) set.add(d.date); });
+  return set;
+}
+function streak() {   // 平日（枠のある日）を数える。土日は飛ばす。今日がまだなら昨日から
+  const done = doneDates(), r = remote || S.remoteCache;
+  const slotDays = new Set(r && r.days ? r.days.filter((d) => d.slot).map((d) => d.date) : []);
+  let n = 0; const d = new Date();
+  if (!done.has(ymd(d))) d.setDate(d.getDate() - 1);
+  for (let i = 0; i < 120; i++, d.setDate(d.getDate() - 1)) {
+    const k = ymd(d), wd = d.getDay();
+    if (done.has(k)) { n++; continue; }
+    if (wd === 0 || wd === 6) continue;
+    if (slotDays.size && !slotDays.has(k) && k < today()) continue;   // 枠が無かった平日（休み）も飛ばす
+    break;
+  }
+  return n;
+}
+function weekStart(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+function weekCount(ws) {
+  let c = 0, m = 0;
+  for (let i = 0; i < 7; i++) { const d = new Date(ws); d.setDate(d.getDate() + i); const mm = minutesOn(ymd(d)); if (mm > 0) { c++; m += mm; } }
+  return { c, m };
+}
+
+// ---------- 画面 ----------
+let tab = 'today', detail = null;
+function render() {
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
+  const app = $('#app');
+  if (!G) { app.innerHTML = '<p class="muted">読み込んでいます…</p>'; return; }
+  if (tab === 'today') app.innerHTML = viewToday();
+  if (tab === 'how') app.innerHTML = detail ? viewMethod(detail) : viewHow();
+  if (tab === 'log') app.innerHTML = viewLog();
+  if (tab === 'set') app.innerHTML = viewSet();
+  bind();
+}
+function go(t, d) {   // 画面を変えるたびに履歴を積む（スマホの「戻る」で1つ前へ）
+  tab = t; detail = d || null;
+  history.pushState({ tab, detail }, '');
+  render(); scrollTo(0, 0);
+}
+addEventListener('popstate', (e) => {
+  if ($('#sit').classList.contains('on')) { stopSit(true); history.pushState({ tab, detail }, ''); return; }
+  const st = e.state || { tab: 'today' };
+  tab = st.tab || 'today'; detail = st.detail || null; render();
+});
+
+function viewToday() {
+  const now = new Date(), slot = todaySlot();
+  const len = pick.len || (slot ? slot.min : S.defLen);
+  const mid = pick.method || (slot && slot.method) || suggestMethod(now, len);
+  const m = methodOf(mid);
+  const doneToday = minutesOn(today());
+  let head;
+  if (slot && slot.done) head = `<div>今日の枠　${esc(slot.label)}</div><div class="big">済<small>${slot.doneMin || slot.min}分</small></div><div class="muted">今日はもう座りました。もう一度座るなら下から。</div>`;
+  else if (slot) head = `<div>今日の枠　${esc(slot.label)}　${esc(slot.start)} から</div><div class="big">${len}<small>分</small></div><div class="muted">${esc(m.name)}・${S.guide === 'none' ? '声なし' : 'ガイドの声あり'}</div>`;
+  else head = `<div>${GAS() && S.gasKey ? '今日の枠はカレンダーにありません' : 'カレンダーとつなぐと、今日の空きコマが出ます'}</div><div class="big">${len}<small>分</small></div><div class="muted">${esc(m.name)}・${S.guide === 'none' ? '声なし' : 'ガイドの声あり'}</div>`;
+  // 今週（月〜金）の線香
+  const ws = weekStart(now); let sticks = '';
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(ws); d.setDate(d.getDate() + i);
+    const k = ymd(d), mm = minutesOn(k), isT = k === today();
+    const h = mm ? Math.max(8, Math.min(1, mm / 15) * 160) : (isT ? 160 : 2);
+    const cls = mm ? 'lit' + (isT ? '' : '') : (isT ? 'plan' : '');
+    sticks += `<div class="col"><div class="s ${cls}" style="height:${h}px" title="${mm}分"></div><div class="lbl ${isT ? 'now' : ''}">${WD[d.getDay()]}</div></div>`;
+  }
+  const wc = weekCount(ws);
+  return `<div class="date">${now.getMonth() + 1}月${now.getDate()}日（${WD[now.getDay()]}）</div>
+  <h1>一炷</h1>
+  <div class="rule">${head}</div>
+  <div class="chips" role="group" aria-label="長さ">${LENGTHS.map((l) => `<button class="chip" data-len="${l}" aria-pressed="${l === len}">${l}分</button>`).join('')}</div>
+  <div class="chips" role="group" aria-label="やり方">${G.methods.map((x) => `<button class="chip" data-method="${x.id}" aria-pressed="${x.id === mid}">${esc(x.short)}</button>`).join('')}</div>
+  <button class="cta" id="startBtn" data-len="${len}" data-method="${mid}">${len}分 はじめる</button>
+  <div class="sticks" aria-label="今週の記録">${sticks}</div>
+  <div class="stat"><div>今週<b>${wc.c}回</b></div><div>計<b>${wc.m}分</b></div><div>連続<b>${streak()}日</b></div>${doneToday ? `<div>今日<b>${doneToday}分</b></div>` : ''}</div>
+  ${roughNote()}`;
+}
+function roughNote() {   // 「ざわついた」が続いたら（直近5回のうち2回）
+  const last = S.sessions.slice(-5).filter((x) => x.mood === 'rough').length;
+  if (last < 2) return '';
+  return `<div class="note">最近「ざわついた」が続いています。短く（3分）する・<b>音を聞く</b>か<b>吐く息を長く</b>に替える・数日休む、のどれかを試してください。不安が強まる・現実感が薄れる感じが続くときは、やめて、かかりつけ医などに相談してください。</div>`;
+}
+
+const RESEARCH = [
+  ['どのくらい効くか', 'マインドフルネス瞑想の効果は「小〜中」。病気のある成人の47研究のまとめで、8週後に不安・抑うつ・痛みがやや軽くなった。一般の成人でも不安・抑うつ・ストレスが下がるが、運動など別の活動と比べて優れているとまでは言えない。', 'Goyal 2014（JAMA Intern Med）／Galante 2021（PLoS Med）'],
+  ['どのくらいの量か', '瞑想が初めての人が1日13分を続けると、8週目で気分・注意・不安が良くなった（4週目ではまだ）。1日5分×1か月でも不安が下がり、気分は「吐く息を長くする呼吸」がいちばん良くなった。', 'Basso 2019／Balban 2023'],
+  ['先生の研究', '教員のマインドフルネスの講座で、仕事のストレス・燃え尽き・「時間に追われる感じ」が減った（数か月後も続いた）。', 'Roeser 2013／Jennings 2017（CARE）'],
+  ['習慣になるまで', '習慣が自動的になるまで中央値66日（人により18〜254日）。1回抜かしてもほとんど妨げにならない。「〇〇したら△△する」と決めておくと続きやすい＝このアプリでは「カレンダーの枠が来たら座る」。瞑想アプリを30日後も使っている人は数%しかいない＝最初の1か月が山。', 'Lally 2010／Gollwitzer 2006／Baumel 2019'],
+  ['気をつけること', '瞑想で、不安・気分の落ち込み・ぼんやりして現実感が薄れる感じが出ることがある（研究のまとめで約8%）。とくに「現実感が薄れる感じ」は長引くことがある。続くときは、短くする・目を開けて行う・やめる。生活に差し支えるならかかりつけ医などに相談する。', 'Farias 2020／Britton 2021'],
+];
+function viewHow() {
+  return `<h1>やり方</h1>
+  <div class="list rule">${G.methods.map((m) => `<button data-detail="${m.id}"><b>${esc(m.name)}</b><br><span class="muted small">${esc(m.intro.split('。')[1] || m.intro)}。</span></button>`).join('')}</div>
+  <h3>座り方</h3><p>${esc(G.common.posture)}</p>
+  <h3>雑念と眠気</h3><p>考えがそれるのは、瞑想の失敗ではなく、自然な一部です。頭を空にするのが目的ではありません。それたと気づいて戻る、その1回が練習です。眠いときは背すじを伸ばし、目を半分あけます。</p>
+  <h2 style="margin-top:28px">調べたこと</h2>
+  ${RESEARCH.map(([t, b, s]) => `<h3>${t}</h3><p>${b}</p><div class="src">${s}</div>`).join('')}
+  <p class="small muted" style="margin-top:20px">2026年12月に調べた範囲（論文の要旨と大学の発表）。</p>`;
+}
+function viewMethod(id) {
+  const m = methodOf(id);
+  return `<button class="small muted" data-back>‹ やり方</button>
+  <h1 style="margin-top:8px">${esc(m.name)}</h1>
+  <p>${esc(m.intro)}</p>
+  <h3>流れ</h3><ol class="steps">${m.cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>
+  <p class="small muted">長さが短い日は、このうちの一部だけを声で案内します。</p>
+  <button class="cta" data-go-start="${m.id}">このやり方で座る</button>`;
+}
+function viewLog() {
+  const now = new Date(), cur = weekStart(now);
+  const all = [...doneDates()].sort();
+  const first = all.length ? weekStart(new Date(all[0] + 'T00:00:00')) : cur;
+  let weeks = '';
+  for (let i = 0; i < 8; i++) {
+    const ws = new Date(first); ws.setDate(ws.getDate() + i * 7);
+    const wc = weekCount(ws), isCur = +ws === +cur;
+    weeks += `<div class="${isCur ? 'cur' : ''}"><i><b style="height:${Math.min(100, wc.c / 5 * 100)}%"></b></i>${i + 1}週<br>${wc.c}回</div>`;
+  }
+  const wi = Math.floor((cur - first) / 604800000) + 1;
+  const hist = S.sessions.slice().reverse().slice(0, 40).map((x) => `<div><span>${x.date.slice(5).replace('-', '/')}　${esc(x.at || '')}　${esc(methodOf(x.method).short)}</span><span>${x.min}分${x.mood ? '・' + MOOD[x.mood] : ''}</span></div>`).join('');
+  const moods = S.sessions.filter((x) => x.mood); const cnt = (k) => moods.filter((x) => x.mood === k).length;
+  return `<h1>記録</h1>
+  <div class="rule"><div>8週の道のり　<b>${Math.min(wi, 8)}週目</b></div><div class="small muted">1日13分を8週続けて効果が出た研究から。1週3回以上を目安に。</div>
+  <div class="weeks">${weeks}</div></div>
+  <div class="stat"><div>連続<b>${streak()}日</b></div><div>全部で<b>${all.length}日</b></div><div>計<b>${S.sessions.reduce((a, x) => a + x.min, 0)}分</b></div></div>
+  ${moods.length ? `<h3>終わった後の気分</h3><div class="small">落ち着いた ${cnt('calm')}回・変わらない ${cnt('same')}回・ざわついた ${cnt('rough')}回</div>` : ''}
+  ${roughNote()}
+  <h3>これまで</h3><div class="hist">${hist || '<p class="muted">まだありません。今日の枠で1回座ると、ここに並びます。</p>'}</div>`;
+}
+function viewSet() {
+  const linked = GAS() && S.gasKey;
+  return `<h1>設定</h1>
+  <div class="rule">
+  <div class="row"><span>ガイドの声<br><span class="small muted">慣れたら「始めと終わりだけ」へ</span></span><select id="sGuide"><option value="full">最後まで案内</option><option value="short">始めと終わりだけ</option><option value="none">声なし（鐘と文字）</option></select></div>
+  <div class="row"><span>声の大きさ</span><input id="sVoice" type="range" min="0" max="1" step="0.1" value="${S.voice}"></div>
+  <div class="row"><span>鐘の大きさ</span><input id="sBell" type="range" min="0" max="1" step="0.1" value="${S.bell}"></div>
+  <div class="row"><span>枠が無い日の長さ</span><select id="sDef">${LENGTHS.map((l) => `<option value="${l}" ${l === S.defLen ? 'selected' : ''}>${l}分</option>`).join('')}</select></div>
+  <div class="row"><span>鐘を試す</span><button class="chip" id="tryBell">鳴らす</button></div>
+  </div>
+  <h3>カレンダー</h3>
+  <p class="small">${linked ? 'つながっています。毎朝、学校の空きコマ（無ければ昼休み）に「瞑想」の予定が入り、終えると「✅」になります。' : (GAS() ? 'まだ合言葉がありません。GASの setup の実行ログに出た「アプリを開くURL」から一度開いてください。' : 'まだつながっていません。')}</p>
+  ${S.outbox.length ? `<p class="small muted">送れていない記録：${S.outbox.length}件（ネットにつながると送ります）</p>` : ''}
+  <h3>記録の控え</h3>
+  <button class="ghost" id="exportBtn">記録を書き出す（JSON）</button>
+  <p class="small muted" style="margin-top:16px">記録はこのスマホの中と、カレンダーの予定にだけ残ります。</p>`;
+}
+
+function bind() {
+  document.querySelectorAll('[data-len]').forEach((b) => { if (b.id !== 'startBtn') b.onclick = () => { pick.len = +b.dataset.len; render(); }; });
+  document.querySelectorAll('[data-method]').forEach((b) => { if (b.id !== 'startBtn') b.onclick = () => { pick.method = b.dataset.method; render(); }; });
+  const sb = $('#startBtn'); if (sb) sb.onclick = () => startSit(+sb.dataset.len, sb.dataset.method);
+  document.querySelectorAll('[data-detail]').forEach((b) => b.onclick = () => go('how', b.dataset.detail));
+  document.querySelectorAll('[data-back]').forEach((b) => b.onclick = () => history.back());
+  document.querySelectorAll('[data-go-start]').forEach((b) => b.onclick = () => { pick.method = b.dataset.goStart; go('today'); });
+  const g = $('#sGuide'); if (g) { g.value = S.guide; g.onchange = () => { S.guide = g.value; save(); }; }
+  const v = $('#sVoice'); if (v) v.oninput = () => { S.voice = +v.value; save(); };
+  const bl = $('#sBell'); if (bl) bl.oninput = () => { S.bell = +bl.value; save(); };
+  const df = $('#sDef'); if (df) df.onchange = () => { S.defLen = +df.value; save(); };
+  const tb = $('#tryBell'); if (tb) tb.onclick = () => { ac(); bell(1); };
+  const ex = $('#exportBtn'); if (ex) ex.onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(S.sessions, null, 1)], { type: 'application/json' }));
+    a.download = `isshu_${today()}.json`; a.click();
+  };
+}
+document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { if (b.dataset.tab !== tab || detail) go(b.dataset.tab); });
+
+// ---------- 鐘（音のファイルを使わず、その場で合成） ----------
+let AC = null;
+function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+function bell(n = 1) {
+  const c = ac(), vol = S.bell;
+  if (!vol) return;
+  for (let i = 0; i < n; i++) {
+    const t0 = c.currentTime + i * 2.6;
+    [[220, 1], [554, 0.45], [888, 0.25], [1310, 0.12]].forEach(([f, a]) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(a * 0.35 * vol, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 6 * (1 - f / 3000));
+      o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + 7);
+    });
+  }
+}
+
+// ---------- 瞑想中 ----------
+let SIT = null;
+function plan(len, mid) {   // [{t:秒, id, text}] 声の予定
+  const m = methodOf(mid), T = len * 60, mode = S.guide, items = [];
+  const clip = (id, text, t) => items.push({ t, id, text });
+  const est = (text) => text.length / 5.5 + 1.5;   // 読み上げのおよその秒
+  if (mode === 'none') {
+    clip(null, m.intro, 4); clip(null, '', T - 1);
+    return items;
+  }
+  let t = 4;
+  if (mode === 'full') { clip('posture', G.common.posture, t); t += est(G.common.posture) + 2; }
+  clip(m.id + '_intro', m.intro, t); t += est(m.intro) + 4;
+  const closeId = mode === 'full' ? 'close' : 'close_short', closeText = G.common[closeId];
+  const tClose = Math.max(t + 5, T - est(closeText) - 4);
+  if (mode === 'full') {
+    // 声と声のあいだは40秒以上・最後の一言は終わりの声の12秒前までに読み終える
+    const lastEnd = tClose - est(m.cues[m.cues.length - 1]) - 12, t1 = t + 6;
+    const avail = lastEnd - t1, gap = 40;
+    let n = avail < 0 ? 0 : Math.min(m.cues.length, Math.floor(avail / gap) + 1);
+    const idx = [];
+    if (n === 1) idx.push(m.cues.length - 1);
+    else for (let i = 0; i < n; i++) idx.push(Math.round(i * (m.cues.length - 1) / (n - 1)));
+    const step = n > 1 ? avail / (n - 1) : 0;
+    [...new Set(idx)].forEach((ci, k) => clip(`${m.id}_c${ci + 1}`, m.cues[ci], n === 1 ? lastEnd : t1 + k * step));
+  }
+  clip(closeId, closeText, tClose);
+  return items;
+}
+function startSit(len, mid) {
+  ac(); bell(1);
+  const m = methodOf(mid);
+  const items = plan(len, mid); items.forEach((it) => it.id && S.guide !== 'none' && loadClip(it.id));   // 先に読んでおく
+  SIT = { len, mid, t0: Date.now() + 0, items, next: 0, audio: null, timer: null, ended: false, slot: todaySlot() };
+  $('#sitHead').textContent = `${m.name}　${len}分`;
+  $('#caption').textContent = '';
+  $('#sit').classList.add('on');
+  history.pushState({ tab, detail, sit: true }, '');
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => SIT && (SIT.lock = w)).catch(() => {});
+  tick(); SIT.timer = setInterval(tick, 250);
+}
+function tick() {
+  if (!SIT) return;
+  const T = SIT.len * 60, el = (Date.now() - SIT.t0) / 1000, rest = Math.max(0, T - el);
+  const box = $('#stickBox'), H = box.clientHeight, f = rest / T;
+  box.querySelector('.body').style.height = (H * f) + 'px';
+  box.querySelector('.ember').style.top = (H * (1 - f)) + 'px';
+  box.querySelector('.ash').style.height = (H * (1 - f)) + 'px';
+  const mm = Math.floor(rest / 60), ss = Math.floor(rest % 60);
+  $('#remain').innerHTML = `残り${kan(mm)}分<br><small>${ss ? kan(ss) + '秒' : ''}</small>`;
+  while (SIT.next < SIT.items.length && SIT.items[SIT.next].t <= el) {
+    const it = SIT.items[SIT.next++];
+    if (it.text) $('#caption').textContent = it.text;
+    if (it.id && S.guide !== 'none') say(it.id);
+  }
+  if (rest <= 0 && !SIT.ended) { SIT.ended = true; bell(3); setTimeout(() => finish(SIT.len), 1200); }
+}
+// 声は <audio> ではなく Web Audio で鳴らす（2026-12-07 本人「spotifyで音楽流しながらガイド聞けるかな」）。
+// AndroidのChromeは <audio> の長めの再生でほかのアプリ（Spotify）の音を止めることがある。Web Audio の音は重なって鳴ることが多い（実機で要確認）
+const BUF = {};
+function loadClip(id) {
+  if (!BUF[id]) BUF[id] = fetch(`./audio/${id}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then((ab) => new Promise((ok, ng) => ac().decodeAudioData(ab, ok, ng))).catch(() => null);
+  return BUF[id];
+}
+function say(id) {
+  const me = SIT;
+  loadClip(id).then((buf) => {   // 音声が無い・読めないときは文字だけ
+    if (!buf || SIT !== me || !SIT) return;
+    if (SIT.audio) try { SIT.audio.stop(); } catch (e) {}
+    const c = ac(), src = c.createBufferSource(), g = c.createGain();
+    src.buffer = buf; g.gain.value = S.voice; src.connect(g).connect(c.destination); src.start();
+    SIT.audio = src;
+  });
+}
+function cleanupSit() {
+  if (!SIT) return;
+  clearInterval(SIT.timer); if (SIT.audio) try { SIT.audio.stop(); } catch (e) {}
+  if (SIT.lock) SIT.lock.release().catch(() => {});
+  $('#sit').classList.remove('on');
+}
+function stopSit(fromBack) {
+  if (!SIT) return;
+  const min = Math.floor((Date.now() - SIT.t0) / 60000);
+  if (!fromBack && !confirm(min >= 1 ? `ここまで（${min}分）を記録してやめますか？` : '1分たっていないので記録しません。やめますか？')) return;
+  if (min >= 1) finish(min); else { cleanupSit(); SIT = null; if (!fromBack) history.back(); }
+}
+document.getElementById('stopBtn').onclick = () => stopSit(false);
+function finish(min) {
+  const st = SIT; cleanupSit();
+  const now = new Date(), at = new Date(st.t0);
+  const rec = { date: today(), at: hm(at), min, method: st.mid, planned: st.len, mood: null, slot: st.slot && !st.slot.done ? st.slot.id : null };
+  S.sessions.push(rec); save();
+  SIT = null;
+  $('#afterTitle').textContent = min >= st.len ? 'おつかれさまでした' : `${min}分、座りました`;
+  $('#afterSub').textContent = `${hm(at)}〜${hm(now)}　${methodOf(st.mid).name}`;
+  $('#after').classList.add('on');
+  $('#after').dataset.idx = S.sessions.length - 1;
+}
+document.querySelectorAll('#after [data-mood]').forEach((b) => b.onclick = async () => {
+  const rec = S.sessions[+$('#after').dataset.idx]; rec.mood = b.dataset.mood;
+  S.outbox.push({ date: rec.date, at: rec.at, min: rec.min, method: methodOf(rec.method).name, mood: MOOD[rec.mood], slot: rec.slot }); save();
+  $('#after').classList.remove('on');
+  if (history.state && history.state.sit) history.back(); else render();
+  try { await pull(); } catch (e) {}
+  render();
+});
+
+// ---------- 引っぱって更新（いちばん上で下へ引く→たまった記録を送り、今日の枠と新しい版を取り直す） ----------
+function pullToRefresh(onRefresh) {
+  const TH = 80, bar = document.createElement('div');
+  bar.setAttribute('aria-hidden', 'true');
+  bar.style.cssText = 'position:fixed;left:50%;top:0;z-index:9999;transform:translate(-50%,-60px);padding:8px 16px;border-radius:0 0 12px 12px;' +
+    'background:rgba(26,29,33,.88);color:#fff;font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.04em;pointer-events:none;opacity:0;transition:none;' +
+    'padding-top:calc(8px + env(safe-area-inset-top,0px))';
+  document.body.appendChild(bar);
+  let y0 = null, x0 = 0, dy = 0, busy = false;
+  const reset = () => { bar.style.transition = 'transform .2s, opacity .2s'; bar.style.transform = 'translate(-50%,-60px)'; bar.style.opacity = '0'; };
+  addEventListener('touchstart', (e) => {
+    const t = e.target;
+    y0 = (!busy && !SIT && e.touches.length === 1 && (document.scrollingElement || document.documentElement).scrollTop <= 0 &&
+      !(t.closest && t.closest('input,textarea,select,[contenteditable],[data-noptr],#sit,#after'))) ? e.touches[0].clientY : null;
+    x0 = e.touches[0].clientX; dy = 0; bar.style.transition = 'none';
+  }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    if (Math.abs(e.touches[0].clientX - x0) > Math.abs(dy)) { y0 = null; reset(); return; }
+    if (dy <= 0) { bar.style.opacity = '0'; return; }
+    bar.textContent = dy > TH ? '↻ 離すと更新' : '↓ 引っぱって更新';
+    bar.style.transform = 'translate(-50%,' + (Math.min(dy, TH + 40) * 0.6 - 60) + 'px)';
+    bar.style.opacity = String(Math.min(1, dy / TH));
+  }, { passive: true });
+  addEventListener('touchend', () => {
+    if (y0 !== null && dy > TH) {
+      busy = true; bar.textContent = '更新しています…';
+      Promise.resolve().then(onRefresh).catch(() => {}).then(() => { busy = false; reset(); });
+    } else reset();
+    y0 = null; dy = 0;
+  });
+}
+async function refresh() {
+  try { await pull(); } catch (e) {}
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+    const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update().catch(() => {});
+  }
+  location.reload();
+}
+
+// ---------- はじめ ----------
+(async function init() {
+  const q = new URLSearchParams(location.search);
+  if (q.get('k')) { S.gasKey = q.get('k'); save(); history.replaceState(null, '', location.pathname); }
+  history.replaceState({ tab: 'today' }, '');
+  try { G = await (await fetch('./guide.json')).json(); } catch (e) { $('#app').innerHTML = '<p>一度ネットにつないで開いてください。</p>'; return; }
+  render();
+  pullToRefresh(refresh);
+  try { await pull(); render(); } catch (e) {}
+})();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' && location.search.includes('sw=1'))) {
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
