@@ -3,11 +3,11 @@
 // - ガイドの声（audio/*.mp3）：最初に全部を控える（ネット無しの職員室でも声が出る）
 // - 字（Google Fonts）：一度読めたものを控える
 // 記録（localStorage）には触らない。
-const CACHE = 'isshu-v3';
+const CACHE = 'isshu-v4';
 const PAGE = './';
 const WAIT_MS = 3000;
 const CORE = ['./guide.json', './config.js', './manifest.webmanifest'];
-const OPTIONAL = ['./icon-192.png', './favicon-32.png', './apple-touch-icon.png'];
+const OPTIONAL = ['./icon-192.png', './icon-512.png', './icon-maskable-512.png', './favicon-32.png', './apple-touch-icon.png'];
 const AUDIO = [
   './audio/posture.mp3',
   './audio/close.mp3',
