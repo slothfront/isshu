@@ -76,6 +76,13 @@ select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8
 #remain{position:absolute;right:30px;top:20vh;writing-mode:vertical-rl;font-family:var(--mincho);font-size:32px;letter-spacing:.2em;line-height:1.5}
 #remain small{font-size:16px;color:var(--smoke)}
 #caption{position:absolute;left:24px;right:24px;bottom:calc(140px + env(safe-area-inset-bottom,0px));font-size:15px;line-height:1.9;min-height:3.8em}
+#vbox{position:absolute;left:0;right:0;top:calc(64px + env(safe-area-inset-top,0px));display:none}
+#vbox .frame{position:relative;width:100%;aspect-ratio:16/9;background:#1A1D21}
+#vbox .frame>*{position:absolute;inset:0;width:100%;height:100%;border:0}
+#vbox .vt{padding:14px 24px 0;font-family:var(--mincho);font-size:26px}
+#vbox .vt small{display:block;font-family:var(--goth);font-size:13px;color:var(--smoke)}
+#sit.video #stickBox,#sit.video #remain,#sit.video #caption{display:none}
+#sit.video #vbox{display:block}
 #stopBtn{position:absolute;left:24px;right:24px;bottom:calc(48px + env(safe-area-inset-bottom,0px));border:1px solid var(--ink);text-align:center;padding:16px;border-radius:14px;background:var(--bg)}
 /* 終わった後 */
 #after{position:fixed;inset:0;background:var(--bg);z-index:25;display:none;padding:calc(64px + env(safe-area-inset-top,0px)) 24px 24px}
@@ -100,6 +107,7 @@ select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8
   <div id="stickBox"><div class="ash"></div><div class="body"></div><div class="ember"></div></div>
   <div id="remain"></div>
   <div id="caption"></div>
+  <div id="vbox"><div class="frame"><div id="yt"></div></div><div class="vt" id="vElapsed"></div></div>
   <button id="stopBtn">やめる（ここまでを記録）</button>
 </section>
 
@@ -121,6 +129,16 @@ const KEY = 'isshu.v1';
 const LENGTHS = [3, 5, 10, 15];
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
 const MOOD = { calm: '落ち着いた', same: '変わらない', rough: 'ざわついた' };
+// 動画で座る（2026-12-07 本人「この動画のこの音声使いたい」→U2＝YouTubeを埋め込んで流す。音声は保存しない＝著作権・YouTubeの規約）
+const VIDEOS = [
+  { id: 'uz2MRu7ib90', title: '毎朝のマインドフルネス', min: 17, note: '15分の誘導瞑想（全体16分42秒）' },
+  { id: '89MgdDCw0Hw', title: '日々のマインドフルネス', min: 21, note: '中級者向け・ガイド少なめ（20分30秒）' },
+  { id: 'B5u3F8IPui8', title: '初めての瞑想', min: 23, note: '話のあとに5分の体験（全体23分26秒）' },
+];
+const VBY = 'Ayumu Yamashita 山下歩';
+const videoOf = (mid) => String(mid || '').startsWith('yt:') ? VIDEOS.find((v) => 'yt:' + v.id === mid) || { id: mid.slice(3), title: '動画', min: 0 } : null;
+const nameOf = (mid) => { const v = videoOf(mid); return v ? `動画：${v.title}` : methodOf(mid).name; };
+const shortOf = (mid) => { const v = videoOf(mid); return v ? `動画・${v.title}` : methodOf(mid).short; };
 let G = null;            // guide.json
 let S = load();
 let remote = null;       // GASから読んだ今日の枠と記録
@@ -218,7 +236,7 @@ function render() {
   const app = $('#app');
   if (!G) { app.innerHTML = '<p class="muted">読み込んでいます…</p>'; return; }
   if (tab === 'today') app.innerHTML = viewToday();
-  if (tab === 'how') app.innerHTML = detail ? viewMethod(detail) : viewHow();
+  if (tab === 'how') app.innerHTML = detail === 'video' ? viewVideos() : detail ? viewMethod(detail) : viewHow();
   if (tab === 'log') app.innerHTML = viewLog();
   if (tab === 'set') app.innerHTML = viewSet();
   bind();
@@ -260,6 +278,7 @@ function viewToday() {
   <div class="chips" role="group" aria-label="長さ">${LENGTHS.map((l) => `<button class="chip" data-len="${l}" aria-pressed="${l === len}">${l}分</button>`).join('')}</div>
   <div class="chips" role="group" aria-label="やり方">${G.methods.map((x) => `<button class="chip" data-method="${x.id}" aria-pressed="${x.id === mid}">${esc(x.short)}</button>`).join('')}</div>
   <button class="cta" id="startBtn" data-len="${len}" data-method="${mid}">${len}分 はじめる</button>
+  <button class="ghost" data-detail="video">動画で座る（山下歩さん・YouTube）</button>
   <div class="sticks" aria-label="今週の記録">${sticks}</div>
   <div class="stat"><div>今週<b>${wc.c}回</b></div><div>計<b>${wc.m}分</b></div><div>連続<b>${streak()}日</b></div>${doneToday ? `<div>今日<b>${doneToday}分</b></div>` : ''}</div>
   ${roughNote()}`;
@@ -286,6 +305,13 @@ function viewHow() {
   ${RESEARCH.map(([t, b, s]) => `<h3>${t}</h3><p>${b}</p><div class="src">${s}</div>`).join('')}
   <p class="small muted" style="margin-top:20px">2026年12月に調べた範囲（論文の要旨と大学の発表）。</p>`;
 }
+function viewVideos() {
+  return `<button class="small muted" data-back>‹ もどる</button>
+  <h1 style="margin-top:8px">動画で座る</h1>
+  <p class="small">${VBY}さんのYouTubeの誘導瞑想を、アプリの中で流します。終わる（または「やめる」）と、座った時間を記録します。</p>
+  <div class="list rule">${VIDEOS.map((v) => `<button data-video="${v.id}"><b>${esc(v.title)}</b>　<span class="muted">約${v.min}分</span><br><span class="muted small">${esc(v.note)}</span></button>`).join('')}</div>
+  <p class="small muted" style="margin-top:16px">電波が要ります（声は保存しません）。画面は消さずにおいてください。動画は山下歩さんのチャンネルのものです。</p>`;
+}
 function viewMethod(id) {
   const m = methodOf(id);
   return `<button class="small muted" data-back>‹ やり方</button>
@@ -306,7 +332,7 @@ function viewLog() {
     weeks += `<div class="${isCur ? 'cur' : ''}"><i><b style="height:${Math.min(100, wc.c / 5 * 100)}%"></b></i>${i + 1}週<br>${wc.c}回</div>`;
   }
   const wi = Math.floor((cur - first) / 604800000) + 1;
-  const hist = S.sessions.slice().reverse().slice(0, 40).map((x) => `<div><span>${x.date.slice(5).replace('-', '/')}　${esc(x.at || '')}　${esc(methodOf(x.method).short)}</span><span>${x.min}分${x.mood ? '・' + MOOD[x.mood] : ''}</span></div>`).join('');
+  const hist = S.sessions.slice().reverse().slice(0, 40).map((x) => `<div><span>${x.date.slice(5).replace('-', '/')}　${esc(x.at || '')}　${esc(shortOf(x.method))}</span><span>${x.min}分${x.mood ? '・' + MOOD[x.mood] : ''}</span></div>`).join('');
   const moods = S.sessions.filter((x) => x.mood); const cnt = (k) => moods.filter((x) => x.mood === k).length;
   return `<h1>記録</h1>
   <div class="rule"><div>8週の道のり　<b>${Math.min(wi, 8)}週目</b></div><div class="small muted">1日13分を8週続けて効果が出た研究から。1週3回以上を目安に。</div>
@@ -339,6 +365,7 @@ function bind() {
   document.querySelectorAll('[data-method]').forEach((b) => { if (b.id !== 'startBtn') b.onclick = () => { pick.method = b.dataset.method; render(); }; });
   const sb = $('#startBtn'); if (sb) sb.onclick = () => startSit(+sb.dataset.len, sb.dataset.method);
   document.querySelectorAll('[data-detail]').forEach((b) => b.onclick = () => go('how', b.dataset.detail));
+  document.querySelectorAll('[data-video]').forEach((b) => b.onclick = () => startVideo(b.dataset.video));
   document.querySelectorAll('[data-back]').forEach((b) => b.onclick = () => history.back());
   document.querySelectorAll('[data-go-start]').forEach((b) => b.onclick = () => { pick.method = b.dataset.goStart; go('today'); });
   const g = $('#sGuide'); if (g) { g.value = S.guide; g.onchange = () => { S.guide = g.value; save(); }; }
@@ -413,8 +440,45 @@ function startSit(len, mid) {
   if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => SIT && (SIT.lock = w)).catch(() => {});
   tick(); SIT.timer = setInterval(tick, 250);
 }
+let ytReady = null;
+function loadYT() {   // YouTube の IFrame Player API（埋め込みはYouTubeが許している使い方）
+  if (!ytReady) ytReady = new Promise((ok, ng) => {
+    if (window.YT && YT.Player) return ok();
+    window.onYouTubeIframeAPIReady = ok;
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { ytReady = null; ng(new Error('yt')); };
+    document.head.appendChild(s);
+  });
+  return ytReady;
+}
+async function startVideo(vid) {
+  const v = VIDEOS.find((x) => x.id === vid); if (!v) return;
+  if (!navigator.onLine) { alert('電波が無いので動画は流せません。ふだんの一炷（ガイドの声）で座ってください。'); return; }
+  SIT = { len: v.min, mid: 'yt:' + v.id, video: v, t0: Date.now(), items: [], next: 0, timer: null, ended: false, slot: todaySlot() };
+  $('#sitHead').textContent = `動画で座る　約${v.min}分`;
+  $('#sit').classList.add('on', 'video');
+  history.pushState({ tab, detail, sit: true }, '');
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => SIT && (SIT.lock = w)).catch(() => {});
+  tick(); SIT.timer = setInterval(tick, 1000);
+  const me = SIT;
+  try { await loadYT(); } catch (e) { $('#vbox .frame').innerHTML = '<p style="color:#fff;padding:16px">動画を読めませんでした。電波を確かめてください。</p>'; return; }
+  if (SIT !== me) return;
+  me.player = new YT.Player('yt', {
+    videoId: v.id,
+    playerVars: { playsinline: 1, rel: 0, autoplay: 1 },
+    events: {
+      onStateChange: (e) => {   // 終わったら、そこまでを記録（切り上げて分）
+        if (e.data === YT.PlayerState.ENDED && SIT === me && !me.ended) { me.ended = true; finish(Math.max(1, Math.round((Date.now() - me.t0) / 60000))); }
+      },
+    },
+  });
+}
 function tick() {
   if (!SIT) return;
+  if (SIT.video) {   // 動画のときは経った時間だけ
+    const el = Math.floor((Date.now() - SIT.t0) / 1000);
+    $('#vElapsed').innerHTML = `${Math.floor(el / 60)}分${String(el % 60).padStart(2, '0')}秒<small>${esc(SIT.video.title)}・${VBY}</small>`;
+    return;
+  }
   const T = SIT.len * 60, el = (Date.now() - SIT.t0) / 1000, rest = Math.max(0, T - el);
   const box = $('#stickBox'), H = box.clientHeight, f = rest / T;
   box.querySelector('.body').style.height = (H * f) + 'px';
@@ -451,7 +515,9 @@ function cleanupSit() {
   if (!SIT) return;
   clearInterval(SIT.timer); if (SIT.audio) try { SIT.audio.stop(); } catch (e) {}
   if (SIT.lock) SIT.lock.release().catch(() => {});
-  $('#sit').classList.remove('on');
+  if (SIT.player) try { SIT.player.destroy(); } catch (e) {}
+  $('#vbox .frame').innerHTML = '<div id="yt"></div>';
+  $('#sit').classList.remove('on', 'video');
 }
 function stopSit(fromBack) {
   if (!SIT) return;
@@ -467,13 +533,13 @@ function finish(min) {
   S.sessions.push(rec); save();
   SIT = null;
   $('#afterTitle').textContent = min >= st.len ? 'おつかれさまでした' : `${min}分、座りました`;
-  $('#afterSub').textContent = `${hm(at)}〜${hm(now)}　${methodOf(st.mid).name}`;
+  $('#afterSub').textContent = `${hm(at)}〜${hm(now)}　${nameOf(st.mid)}`;
   $('#after').classList.add('on');
   $('#after').dataset.idx = S.sessions.length - 1;
 }
 document.querySelectorAll('#after [data-mood]').forEach((b) => b.onclick = async () => {
   const rec = S.sessions[+$('#after').dataset.idx]; rec.mood = b.dataset.mood;
-  S.outbox.push({ date: rec.date, at: rec.at, min: rec.min, method: methodOf(rec.method).name, mood: MOOD[rec.mood], slot: rec.slot }); save();
+  S.outbox.push({ date: rec.date, at: rec.at, min: rec.min, method: nameOf(rec.method), mood: MOOD[rec.mood], slot: rec.slot }); save();
   $('#after').classList.remove('on');
   if (history.state && history.state.sit) history.back(); else render();
   try { await pull(); } catch (e) {}
