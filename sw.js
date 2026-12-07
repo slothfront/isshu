@@ -3,10 +3,11 @@
 // - ガイドの声（audio/*.mp3）：最初に全部を控える（ネット無しの職員室でも声が出る）
 // - 字（Google Fonts）：一度読めたものを控える
 // 記録（localStorage）には触らない。
-const CACHE = 'isshu-v2';
+const CACHE = 'isshu-v3';
 const PAGE = './';
 const WAIT_MS = 3000;
-const CORE = ['./guide.json', './config.js', './manifest.webmanifest', './icon-192.png', './favicon-32.png'];
+const CORE = ['./guide.json', './config.js', './manifest.webmanifest'];
+const OPTIONAL = ['./icon-192.png', './favicon-32.png', './apple-touch-icon.png'];
 const AUDIO = [
   './audio/posture.mp3',
   './audio/close.mp3',
@@ -54,7 +55,7 @@ const AUDIO = [
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(async (c) => {
     await c.addAll([new Request(PAGE, { cache: 'reload' }), ...CORE]);
-    await Promise.all(AUDIO.map((u) => c.add(u).catch(() => {})));   // 声はそろっていなくても入れる
+    await Promise.all([...OPTIONAL, ...AUDIO].map((u) => c.add(u).catch(() => {})));   // 声はそろっていなくても入れる
   }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
