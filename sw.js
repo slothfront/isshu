@@ -3,7 +3,7 @@
 // - ガイドの声（audio/*.mp3）：最初に全部を控える（ネット無しの職員室でも声が出る）
 // - 字（Google Fonts）：一度読めたものを控える
 // 記録（localStorage）には触らない。
-const CACHE = 'isshu-v5';
+const CACHE = 'isshu-v6';
 const PAGE = './';
 const WAIT_MS = 3000;
 const CORE = ['./guide.json', './config.js', './manifest.webmanifest'];
@@ -49,7 +49,58 @@ const AUDIO = [
   './audio/omoi_c2.mp3',
   './audio/omoi_c3.mp3',
   './audio/omoi_c4.mp3',
-  './audio/omoi_c5.mp3'
+  './audio/omoi_c5.mp3',
+  './audio/b/close.mp3',
+  './audio/b/close_short.mp3',
+  './audio/b/ground.mp3',
+  './audio/b/iki_c1.mp3',
+  './audio/b/iki_c2.mp3',
+  './audio/b/iki_c3.mp3',
+  './audio/b/iki_c4.mp3',
+  './audio/b/iki_c5.mp3',
+  './audio/b/iki_c6.mp3',
+  './audio/b/iki_c7.mp3',
+  './audio/b/iki_c8.mp3',
+  './audio/b/iki_intro.mp3',
+  './audio/b/karada_c1.mp3',
+  './audio/b/karada_c10.mp3',
+  './audio/b/karada_c11.mp3',
+  './audio/b/karada_c2.mp3',
+  './audio/b/karada_c3.mp3',
+  './audio/b/karada_c4.mp3',
+  './audio/b/karada_c5.mp3',
+  './audio/b/karada_c6.mp3',
+  './audio/b/karada_c7.mp3',
+  './audio/b/karada_c8.mp3',
+  './audio/b/karada_c9.mp3',
+  './audio/b/karada_intro.mp3',
+  './audio/b/kazoeru_c1.mp3',
+  './audio/b/kazoeru_c10.mp3',
+  './audio/b/kazoeru_c2.mp3',
+  './audio/b/kazoeru_c3.mp3',
+  './audio/b/kazoeru_c4.mp3',
+  './audio/b/kazoeru_c5.mp3',
+  './audio/b/kazoeru_c6.mp3',
+  './audio/b/kazoeru_c7.mp3',
+  './audio/b/kazoeru_c8.mp3',
+  './audio/b/kazoeru_c9.mp3',
+  './audio/b/kazoeru_intro.mp3',
+  './audio/b/omoi_c1.mp3',
+  './audio/b/omoi_c2.mp3',
+  './audio/b/omoi_c3.mp3',
+  './audio/b/omoi_c4.mp3',
+  './audio/b/omoi_c5.mp3',
+  './audio/b/omoi_c6.mp3',
+  './audio/b/omoi_intro.mp3',
+  './audio/b/oto_c1.mp3',
+  './audio/b/oto_c2.mp3',
+  './audio/b/oto_c3.mp3',
+  './audio/b/oto_c4.mp3',
+  './audio/b/oto_c5.mp3',
+  './audio/b/oto_c6.mp3',
+  './audio/b/oto_c7.mp3',
+  './audio/b/oto_intro.mp3',
+  './audio/b/posture.mp3'
 ];
 
 self.addEventListener('install', (e) => {

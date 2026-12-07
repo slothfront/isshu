@@ -146,7 +146,7 @@ let pick = { len: null, method: null };
 
 function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return s; } catch (e) {}
-  return { v: 1, sessions: [], outbox: [], guide: 'full', bell: 0.7, voice: 1, defLen: 5, gasKey: '' };
+  return { v: 1, sessions: [], outbox: [], guide: 'full', style: 'a', bell: 0.7, voice: 1, defLen: 5, gasKey: '' };
 }
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
 const $ = (s, r = document) => r.querySelector(s);
@@ -260,8 +260,8 @@ function viewToday() {
   const doneToday = minutesOn(today());
   let head;
   if (slot && slot.done) head = `<div>今日の枠　${esc(slot.label)}</div><div class="big">済<small>${slot.doneMin || slot.min}分</small></div><div class="muted">今日はもう座りました。もう一度座るなら下から。</div>`;
-  else if (slot) head = `<div>今日の枠　${esc(slot.label)}　${esc(slot.start)} から</div><div class="big">${len}<small>分</small></div><div class="muted">${esc(m.name)}・${S.guide === 'none' ? '声なし' : 'ガイドの声あり'}</div>`;
-  else head = `<div>${GAS() && S.gasKey ? '今日の枠はカレンダーにありません' : 'カレンダーとつなぐと、今日の空きコマが出ます'}</div><div class="big">${len}<small>分</small></div><div class="muted">${esc(m.name)}・${S.guide === 'none' ? '声なし' : 'ガイドの声あり'}</div>`;
+  else if (slot) head = `<div>今日の枠　${esc(slot.label)}　${esc(slot.start)} から</div><div class="big">${len}<small>分</small></div><div class="muted">${esc(m.name)}・${S.guide === 'none' ? '声なし' : (S.style === 'b' ? 'ゆっくり語る声' : 'ガイドの声あり')}</div>`;
+  else head = `<div>${GAS() && S.gasKey ? '今日の枠はカレンダーにありません' : 'カレンダーとつなぐと、今日の空きコマが出ます'}</div><div class="big">${len}<small>分</small></div><div class="muted">${esc(m.name)}・${S.guide === 'none' ? '声なし' : (S.style === 'b' ? 'ゆっくり語る声' : 'ガイドの声あり')}</div>`;
   // 今週（月〜金）の線香
   const ws = weekStart(now); let sticks = '';
   for (let i = 0; i < 5; i++) {
@@ -347,6 +347,7 @@ function viewSet() {
   return `<h1>設定</h1>
   <div class="rule">
   <div class="row"><span>ガイドの声<br><span class="small muted">慣れたら「始めと終わりだけ」へ</span></span><select id="sGuide"><option value="full">最後まで案内</option><option value="short">始めと終わりだけ</option><option value="none">声なし（鐘と文字）</option></select></div>
+  <div class="row"><span>声の型<br><span class="small muted">ゆっくり語る＝山下歩さんの話し方を手本に</span></span><select id="sStyle"><option value="a">いつもの</option><option value="b">ゆっくり語る</option></select></div>
   <div class="row"><span>声の大きさ</span><input id="sVoice" type="range" min="0" max="1" step="0.1" value="${S.voice}"></div>
   <div class="row"><span>鐘の大きさ</span><input id="sBell" type="range" min="0" max="1" step="0.1" value="${S.bell}"></div>
   <div class="row"><span>枠が無い日の長さ</span><select id="sDef">${LENGTHS.map((l) => `<option value="${l}" ${l === S.defLen ? 'selected' : ''}>${l}分</option>`).join('')}</select></div>
@@ -369,6 +370,7 @@ function bind() {
   document.querySelectorAll('[data-back]').forEach((b) => b.onclick = () => history.back());
   document.querySelectorAll('[data-go-start]').forEach((b) => b.onclick = () => { pick.method = b.dataset.goStart; go('today'); });
   const g = $('#sGuide'); if (g) { g.value = S.guide; g.onchange = () => { S.guide = g.value; save(); }; }
+  const st = $('#sStyle'); if (st) { st.value = S.style || 'a'; st.onchange = () => { S.style = st.value; save(); }; }
   const v = $('#sVoice'); if (v) v.oninput = () => { S.voice = +v.value; save(); };
   const bl = $('#sBell'); if (bl) bl.oninput = () => { S.bell = +bl.value; save(); };
   const df = $('#sDef'); if (df) df.onchange = () => { S.defLen = +df.value; save(); };
@@ -402,22 +404,26 @@ function bell(n = 1) {
 // ---------- 瞑想中 ----------
 let SIT = null;
 function plan(len, mid) {   // [{t:秒, id, text}] 声の予定
-  const m = methodOf(mid), T = len * 60, mode = S.guide, items = [];
-  const clip = (id, text, t) => items.push({ t, id, text });
-  const est = (text, id) => (G.dur && id && G.dur[id]) || text.length / 4.5 + 1;   // 読み上げの秒（guide.json の dur＝実際の長さ）
+  // 声の型：a＝いつもの／b＝ゆっくり語る（山下歩さんの話し方を手本に・2026-12-07）。b は接地の一言が増え、声のあいだを25秒以上に
+  const B = S.style === 'b' && G.b && G.b.methods[mid] ? G.b : null, P = B ? 'b/' : '';
+  const base = methodOf(mid), m = B ? { id: base.id, intro: B.methods[mid].intro, cues: B.methods[mid].cues } : base;
+  const C = B ? B.common : G.common, T = len * 60, mode = S.guide, items = [];
+  const clip = (id, text, t) => items.push({ t, id: id && P + id, text });
+  const est = (text, id) => (G.dur && id && G.dur[P + id]) || text.length / (B ? 3.6 : 4.5) + 1;   // 読み上げの秒（guide.json の dur＝実際の長さ）
   if (mode === 'none') {
     clip(null, m.intro, 4); clip(null, '', T - 1);
     return items;
   }
   let t = 4;
-  if (mode === 'full') { clip('posture', G.common.posture, t); t += est(G.common.posture, 'posture') + 2; }
+  if (mode === 'full') { clip('posture', C.posture, t); t += est(C.posture, 'posture') + 2; }
+  if (mode === 'full' && B) { clip('ground', C.ground, t); t += est(C.ground, 'ground') + 12; }
   clip(m.id + '_intro', m.intro, t); t += est(m.intro, m.id + '_intro') + 4;
-  const closeId = mode === 'full' ? 'close' : 'close_short', closeText = G.common[closeId];
+  const closeId = mode === 'full' ? 'close' : 'close_short', closeText = C[closeId];
   const tClose = Math.max(t + 5, T - est(closeText, closeId) - 4);
   if (mode === 'full') {
     // 声と声のあいだは40秒以上・最後の一言は終わりの声の12秒前までに読み終える
     const lastEnd = tClose - est(m.cues[m.cues.length - 1], `${m.id}_c${m.cues.length}`) - 12, t1 = t + 6;
-    const avail = lastEnd - t1, gap = 40;
+    const avail = lastEnd - t1, gap = B ? 25 : 40;
     let n = avail < 0 ? 0 : Math.min(m.cues.length, Math.floor(avail / gap) + 1);
     const idx = [];
     if (n === 1) idx.push(m.cues.length - 1);
