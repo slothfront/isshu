@@ -1,2 +1,1 @@
-// GASのウェブアプリのURL（…/exec）。合言葉は setup の実行ログに出る「アプリを開くURL」から一度開くとスマホに残る
-window.ISSHU_GAS = '';
+window.ISSHU_GAS = 'https://script.google.com/macros/s/AKfycbypiUh7IHn0SNWWD05oSPUPSB1wY8-W8kIxsyHoohytVF1JLhuKAg-mJnkESGs-eHw7/exec';
